@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راصد الذهب المصري — تتبع يومي وتنبؤات الخبراء</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b0f17;
+      --bg-card: #121826;
+      --bg-card-hover: #172033;
+      --border-subtle: rgba(212, 175, 55, 0.16);
+      --gold-400: #f5c542;
+      --gold-500: #d4af37;
+      --gold-600: #b8860b;
+    }
+    body {
+      font-family: "Segoe UI", "Tahoma", "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent 40%),
+                  var(--bg-deep);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(18, 24, 38, 0.96), rgba(14, 19, 31, 0.92));
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fde68a 0%, #f5c542 45%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f5c542 0%, #d4af37 100%);
+      color: #0b0f17;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gold-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.22), rgba(212, 175, 55, 0.1));
+      color: #fde68a;
+      border-color: rgba(245, 197, 66, 0.5);
+    }
+    .num-ltr {
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: isolate;
+    }
+    input[type="range"] {
+      accent-color: #f5c542;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b0f17]/85 border-b border-amber-500/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold gold-gradient-text leading-tight">راصد الذهب المصري</h1>
+          <p class="text-xs text-slate-400">تتبع يومي للأسعار • تحليل التريند • تنبؤات الخبراء</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full" aria-label="التنقل الرئيسي">
+        <button type="button" data-tab="dashboard" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>لوحة السوق والتريند</span>
+        </button>
+        <button type="button" data-tab="forecast" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>التنبؤ وتحليلات الخبراء</span>
+        </button>
+        <button type="button" data-tab="log" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>التسجيل والحاسبة</span>
+        </button>
+        <button type="button" data-tab="alerts" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 relative">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span>التنبيهات</span>
+          <span id="nav-alert-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-950">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Active Alert Banner -->
+  <div id="triggered-alerts-bar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+    <div class="rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-amber-200 text-sm font-medium">
+        <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="triggered-alerts-text"></span>
+      </div>
+      <button type="button" id="view-alerts-shortcut" class="text-xs font-bold text-amber-300 hover:text-amber-100 underline">عرض التنبيهات</button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD & TREND ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>آخر تحديث مسجل: <strong id="latest-date-label" class="text-amber-300"></strong></span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline text-slate-400">المصادر: اليوم السابع، CNN الاقتصادية، البنك المركزي، آي صاغة</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="quick-log-btn" class="gold-btn px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>تسجيل سعر يوم جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+
+      <!-- Main Trend Chart + Side Momentum Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Chart Panel -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="line-chart" class="w-5 h-5 text-amber-400"></i>
+                <span>منحنى التريند اليومي (صعود وهبوط)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">اللون الأخضر يوضح جلسات الصعود والأحمر يوضح جلسات الهبوط</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="chart-asset-select" aria-label="اختر العيار أو المؤشر" class="bg-slate-900 border border-slate-700 text-slate-100 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-amber-400">
+                <option value="k21" selected>عيار 21 (ج.م)</option>
+                <option value="k24">عيار 24 (ج.م)</option>
+                <option value="k18">عيار 18 (ج.م)</option>
+                <option value="pound">الجنيه الذهب (ج.م)</option>
+                <option value="ounce">الأونصة العالمية ($)</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900/80 border border-slate-700/80 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+                <input type="checkbox" id="toggle-sma" checked class="accent-amber-400 rounded" />
+                <span>المتوسط (SMA-3)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900/80 border border-slate-700/80 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+                <input type="checkbox" id="toggle-forecast" checked class="accent-amber-400 rounded" />
+                <span>نطاق التنبؤ</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="trendChart"></canvas>
+          </div>
+
+          <!-- Period Stats Bar -->
+          <div id="period-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800/80"></div>
+        </div>
+
+        <!-- Live Prediction & Momentum Snapshot -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="compass" class="w-5 h-5 text-amber-400"></i>
+                <span>بوصلة التنبؤ القريب (7 أيام)</span>
+              </h2>
+              <span id="signal-badge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>النطاق المتوقع لعيار 21</span>
+                <span id="confidence-label" class="text-amber-300 font-semibold"></span>
+              </div>
+              <div id="projected-range-21" class="text-xl font-extrabold text-amber-300 num-ltr text-right"></div>
+              <p id="prediction-summary-text" class="text-xs text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <!-- Fair Price & Premium Gauge -->
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">السعر العادل النظري (عيار 21)</span>
+                <strong id="snapshot-fair-21" class="text-slate-100"></strong>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">الفجوة السعرية (علاوة الصاغة)</span>
+                <strong id="snapshot-gap-21" class="text-amber-300"></strong>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">دولار الصاغة الضمني</span>
+                <strong id="snapshot-gold-usd" class="text-slate-100"></strong>
+              </div>
+            </div>
+
+            <!-- Support & Resistance -->
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-2.5">
+                <div class="text-[11px] text-emerald-300">أقرب دعم محلي</div>
+                <div class="text-sm font-bold text-white mt-0.5">5,880 – 5,900 ج.م</div>
+              </div>
+              <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 p-2.5">
+                <div class="text-[11px] text-rose-300">المقاومة النفسية</div>
+                <div class="text-sm font-bold text-white mt-0.5">5,950 – 6,000 ج.م</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="go-forecast-btn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-500/25 flex items-center justify-center gap-2 transition">
+            <span>افتح محاكي التنبؤات وتحليلات الخبراء</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily History Table -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-amber-400"></i>
+            <span>سجل التغيرات اليومية لأسعار الذهب في مصر</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="export-csv-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>تصدير CSV</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3 font-semibold">التاريخ</th>
+                <th class="py-2.5 px-3 font-semibold">عيار 21</th>
+                <th class="py-2.5 px-3 font-semibold">التغير اليومي</th>
+                <th class="py-2.5 px-3 font-semibold">عيار 24</th>
+                <th class="py-2.5 px-3 font-semibold">عيار 18</th>
+                <th class="py-2.5 px-3 font-semibold">الجنيه الذهب</th>
+                <th class="py-2.5 px-3 font-semibold">الأونصة ($)</th>
+                <th class="py-2.5 px-3 font-semibold">ملاحظة السوق</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EXPERT FORECAST & SIMULATOR ==================== -->
+    <section id="view-forecast" class="hidden space-y-6">
+      <!-- Top Consensus Banner -->
+      <div class="glass-card rounded-2xl p-5 border-amber-500/30">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5 max-w-3xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">
+              <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i>
+              <span>خلاصة محرك التنبؤ المبني على تحليلات الخبراء والزخم الفني</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">توقعات أسعار الذهب في مصر خلال الفترة القريبة (ديسمبر 2026 – الربع الأول 2027)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              تتفق تقارير <strong>اليوم السابع، آي صاغة، جولد بيليون، Admiral Markets، وLiteFinance</strong> على أن السوق في مرحلة <strong class="text-amber-300">ترقب حذر مع ميل صعودي مشروط</strong>؛ حيث يدعم صعود الدولار المحلي قرب 54.50 ج.م واستقرار عيار 21 فوق 5,900 ج.م محاولات اختراق <strong>6,000 ج.م</strong>، بينما يظل قرار الاحتياطي الفيدرالي الأمريكي (احتمال 95% لرفع الفائدة 25 نقطة أساس) ونبرة تصريحات رئيسه <em>كيفين وارش</em> العامل الحاسم لاتجاه الأونصة بين 3,700 و3,880 دولاراً.
+            </p>
+          </div>
+          <div class="flex flex-col items-end gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 min-w-[200px]">
+            <span class="text-xs text-slate-400">إجماع المصادر الخبيرة (6 تقارير)</span>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">3 صعودي</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">2 ترقب/عرضي</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">1 ضغط هبوطي</span>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1">متوسط توقعات رويترز 2027: <strong class="text-amber-300 num-ltr">$4,650</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Scenario Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5 text-amber-400"></i>
+              <span>محاكي سيناريوهات الفيدرالي والسوق</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">اختر سيناريو جاهزاً من تحليلات الخبراء أو عدّل المؤشرات يدوياً</p>
+          </div>
+
+          <!-- Scenario Presets -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-scenario="balanced" class="scenario-btn active px-2.5 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-200 text-xs font-bold text-center transition">
+              متوازن (المرجح)
+              <span class="block text-[10px] font-normal text-slate-300 mt-0.5">رفع 25 نقطة</span>
+            </button>
+            <button type="button" data-scenario="bullish" class="scenario-btn px-2.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/70 text-emerald-300 text-xs font-bold text-center hover:border-emerald-500/50 transition">
+              صاعد (نبرة مرنة)
+              <span class="block text-[10px] font-normal text-slate-400 mt-0.5">اختراق 6,000</span>
+            </button>
+            <button type="button" data-scenario="bearish" class="scenario-btn px-2.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/70 text-rose-300 text-xs font-bold text-center hover:border-rose-500/50 transition">
+              هابط (تشدد قوي)
+              <span class="block text-[10px] font-normal text-slate-400 mt-0.5">ضغط الفائدة</span>
+            </button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sim-ounce" class="text-slate-300">سعر الأونصة العالمية المتوقع ($)</label>
+                <strong id="sim-ounce-val" class="text-amber-300 num-ltr">$3,780</strong>
+              </div>
+              <input type="range" id="sim-ounce" min="3550" max="4150" step="10" value="3780" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 num-ltr"><span>$3,550</span><span>$3,850</span><span>$4,150</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sim-usd" class="text-slate-300">سعر صرف الدولار في مصر (ج.م)</label>
+                <strong id="sim-usd-val" class="text-amber-300 num-ltr">54.50 ج.م</strong>
+              </div>
+              <input type="range" id="sim-usd" min="51.5" max="57.5" step="0.1" value="54.5" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 num-ltr"><span>51.5</span><span>54.5</span><span>57.5</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="sim-premium" class="text-slate-300">علاوة الصاغة / الفجوة السعرية (ج.م)</label>
+                <strong id="sim-premium-val" class="text-amber-300 num-ltr">+150 ج.م</strong>
+              </div>
+              <input type="range" id="sim-premium" min="0" max="260" step="5" value="150" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500"><span>سعر عادل (0)</span><span>متوسط (150)</span><span>تحوط مرتفع (260)</span></div>
+            </div>
+          </div>
+
+          <!-- Simulated Output Cards -->
+          <div class="rounded-xl bg-slate-900/90 border border-amber-500/25 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">السعر المتوقع لعيار 21</span>
+              <span id="sim-delta-badge" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div id="sim-k21-out" class="text-2xl font-extrabold text-amber-300"></div>
+              <div class="text-xs text-slate-400">الجنيه الذهب: <strong id="sim-pound-out" class="text-white"></strong></div>
+            </div>
+            <p id="sim-scenario-desc" class="text-xs text-slate-300 leading-relaxed pt-2 border-t border-slate-800"></p>
+          </div>
+        </div>
+
+        <!-- Scenario Projection Chart -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">مسار التنبؤ المقارن (7 أيام قادمة — عيار 21)</h3>
+              <p class="text-xs text-slate-400">مقارنة المسار التاريخي مع السيناريو المختار والنطاقين الصاعد والهابط</p>
+            </div>
+          </div>
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="forecastChart"></canvas>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
+              <div class="text-emerald-300 font-bold">السيناريو الصاعد</div>
+              <div class="text-slate-300 mt-1">أونصة $3,850 + دولار 54.80 ← عيار 21 قرب <strong class="text-white">6,090 ج.م</strong></div>
+            </div>
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
+              <div class="text-amber-300 font-bold">السيناريو المتوازن</div>
+              <div class="text-slate-300 mt-1">أونصة $3,780 + دولار 54.50 ← عيار 21 قرب <strong class="text-white">5,945 ج.م</strong></div>
+            </div>
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/20 p-3">
+              <div class="text-rose-300 font-bold">السيناريو الهابط</div>
+              <div class="text-slate-300 mt-1">أونصة $3,630 + دولار 54.00 ← عيار 21 قرب <strong class="text-white">5,650 ج.م</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expert Reports & Verified Sources Grid -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="newspaper" class="w-5 h-5 text-amber-400"></i>
+            <span>تحليلات الخبراء والمواقع الاقتصادية الموثقة</span>
+          </h3>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-filter="all" class="expert-filter-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40">الكل</button>
+            <button type="button" data-filter="bullish" class="expert-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-emerald-300">صعودي</button>
+            <button type="button" data-filter="neutral" class="expert-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-amber-300">ترقب/عرضي</button>
+            <button type="button" data-filter="bearish" class="expert-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-rose-300">ضغط هبوطي</button>
+          </div>
+        </div>
+        <div id="expert-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DAILY LOG & CALCULATOR ==================== -->
+    <section id="view-log" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Add / Update Daily Price Form -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-5 h-5 text-amber-400"></i>
+              <span>تسجيل أو تحديث سعر يومي</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">أدخل سعر عيار 21 ليتم حساب باقي الأعيرة تلقائياً وتحديث التريند والتنبؤ فوراً</p>
+          </div>
+
+          <form id="daily-log-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-date" class="block text-xs text-slate-300 mb-1">التاريخ</label>
+                <input type="date" id="input-date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label for="input-k21" class="block text-xs text-slate-300 mb-1">سعر جرام عيار 21 (ج.م) *</label>
+                <input type="number" id="input-k21" min="1000" max="20000" step="1" required placeholder="مثال: 5960" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-center">
+              <div>
+                <span class="text-[11px] text-slate-400 block">عيار 24 (تلقائي)</span>
+                <strong id="preview-k24" class="text-sm text-amber-300">—</strong>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-400 block">عيار 18 (تلقائي)</span>
+                <strong id="preview-k18" class="text-sm text-amber-300">—</strong>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-400 block">الجنيه الذهب</span>
+                <strong id="preview-pound" class="text-sm text-amber-300">—</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-ounce" class="block text-xs text-slate-300 mb-1">الأونصة العالمية ($)</label>
+                <input type="number" id="input-ounce" min="1000" max="10000" step="0.1" required placeholder="3780" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label for="input-usd" class="block text-xs text-slate-300 mb-1">سعر الدولار بالبنوك (ج.م)</label>
+                <input type="number" id="input-usd" min="20" max="100" step="0.01" required placeholder="54.50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-note" class="block text-xs text-slate-300 mb-1">ملاحظة السوق (اختياري)</label>
+              <input type="text" id="input-note" placeholder="مثال: ارتفاع عقب تصريحات الفيدرالي..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="gold-btn flex-1 py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>حفظ وتحديث التريند</span>
+              </button>
+              <button type="button" id="reset-data-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700">
+                استعادة البيانات الرسمية
+              </button>
+            </div>
+          </form>
+
+          <!-- JSON Backup / Import -->
+          <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">نسخ احتياطي للبيانات (JSON):</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="export-json-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">تصدير JSON</button>
+              <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 cursor-pointer">
+                <span>استيراد JSON</span>
+                <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fair Price & Workmanship Calculator -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-amber-400"></i>
+              <span>حاسبة الشراء بالمصنعية والسعر العادل</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">احسب التكلفة النهائية للمشغولات أو السبائك وقارنها بالسعر العادل العالمي</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="calc-karat" class="block text-xs text-slate-300 mb-1">العيار</label>
+              <select id="calc-karat" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="k21" selected>عيار 21</option>
+                <option value="k24">عيار 24 (سبائك)</option>
+                <option value="k18">عيار 18</option>
+                <option value="pound">الجنيه الذهب (8 جم)</option>
+              </select>
+            </div>
+            <div>
+              <label for="calc-weight" class="block text-xs text-slate-300 mb-1">الوزن (جرام / عدد)</label>
+              <input type="number" id="calc-weight" value="10" min="0.5" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="calc-making" class="block text-xs text-slate-300 mb-1">المصنعية والدمغة / جم (ج.م)</label>
+              <input type="number" id="calc-making" value="125" min="0" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-500/25 p-4 space-y-3">
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>قيمة الذهب الخام (بدون مصنعية)</span>
+              <strong id="calc-raw-total" class="text-slate-100"></strong>
+            </div>
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>إجمالي المصنعية والدمغة</span>
+              <strong id="calc-making-total" class="text-slate-100"></strong>
+            </div>
+            <div class="flex justify-between items-center pt-2.5 border-t border-slate-800">
+              <span class="text-sm font-bold text-white">الإجمالي النهائي للشراء</span>
+              <strong id="calc-grand-total" class="text-xl font-extrabold text-amber-300"></strong>
+            </div>
+          </div>
+
+          <!-- Local Market Premium Analysis -->
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 space-y-2.5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+              <span>تحليل الفجوة السعرية في الصاغة المصرية</span>
+            </div>
+            <p id="fair-price-explanation" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage Saved Entries -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-bold text-white">إدارة السجلات المحفوظة (حذف أو تعديل)</h3>
+        <div id="manage-entries-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PRICE ALERTS ==================== -->
+    <section id="view-alerts" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="bell-plus" class="w-5 h-5 text-amber-400"></i>
+              <span>إضافة تنبيه سعري ذكي</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">حدد السعر المستهدف للشراء أو البيع ليقوم التطبيق بمراقبته تلقائياً</p>
+          </div>
+
+          <form id="alert-form" class="space-y-3.5">
+            <div>
+              <label for="alert-asset" class="block text-xs text-slate-300 mb-1">العيار / المؤشر</label>
+              <select id="alert-asset" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="k21">جرام عيار 21 (ج.م)</option>
+                <option value="pound">الجنيه الذهب (ج.م)</option>
+                <option value="ounce">الأونصة العالمية ($)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="alert-condition" class="block text-xs text-slate-300 mb-1">الشرط</label>
+                <select id="alert-condition" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="above">صعود فوق أو يساوي (≥)</option>
+                  <option value="below">هبوط تحت أو يساوي (≤)</option>
+                </select>
+              </div>
+              <div>
+                <label for="alert-target" class="block text-xs text-slate-300 mb-1">السعر المستهدف</label>
+                <input type="number" id="alert-target" required min="100" step="1" placeholder="6000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+            <div>
+              <label for="alert-label" class="block text-xs text-slate-300 mb-1">وصف التنبيه</label>
+              <input type="text" id="alert-label" placeholder="مثال: كسر المقاومة النفسية 6000 ج.م" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <button type="submit" class="gold-btn w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>تفعيل التنبيه</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-white">قائمة التنبيهات النشطة</h2>
+            <span id="alerts-count-pill" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300"></span>
+          </div>
+          <div id="alerts-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-800/70 text-center text-xs text-slate-500">
+    تنويه: البيانات التاريخية والتقارير مستندة إلى نشرات السوق المصري وتحليلات الخبراء حتى 9 ديسمبر 2026. التنبؤات للأغراض التحليلية ولا تُعد توصية استثمارية مباشرة.
+  </footer>
+
+  <script>
+    // ==================== GROUNDED BASELINE DATA (DEC 1 - DEC 9, 2026) ====================
+    const STORAGE_KEY_PRICES = 'egypt_gold_tracker_prices_v1';
+    const STORAGE_KEY_ALERTS = 'egypt_gold_tracker_alerts_v1';
+
+    const DEFAULT_HISTORY = [
+      { date: '2026-12-01', k21: 5740, k24: 6560, k18: 4920, pound: 45920, ounce: 3611, usd: 53.85, note: 'استقرار عقب تراجع سابق (المصري اليوم / المصدر)' },
+      { date: '2026-12-02', k21: 5750, k24: 6571, k18: 4929, pound: 46000, ounce: 3624, usd: 54.20, note: 'علاوة سعرية فوق 220 ج.م عن السعر العادل مع صعود الدولار (اليوم السابع / جولد بيليون)' },
+      { date: '2026-12-03', k21: 5815, k24: 6646, k18: 4984, pound: 46520, ounce: 3710, usd: 54.00, note: 'قفزة 65 جنيهاً وعودة التداول فوق 5,800 ج.م مع طلب على السبائك (اليوم السابع)' },
+      { date: '2026-12-04', k21: 5820, k24: 6651, k18: 4989, pound: 46560, ounce: 3734, usd: 53.90, note: 'استقرار نسبي بنهاية الأسبوع (الخليج)' },
+      { date: '2026-12-05', k21: 5900, k24: 6743, k18: 5057, pound: 47200, ounce: 3795, usd: 53.90, note: 'صعود قوي بدعم قفزة الأونصة العالمية إلى 3,795 دولاراً (اليوم السابع / المصري اليوم)' },
+      { date: '2026-12-06', k21: 5930, k24: 6780, k18: 5083, pound: 47440, ounce: 3794, usd: 53.95, note: 'إغلاق مسائي عند 5,930 ج.م وسط تذبذب وترقب للتداولات العالمية (اليوم السابع)' },
+      { date: '2026-12-07', k21: 5905, k24: 6749, k18: 5061, pound: 47240, ounce: 3765, usd: 54.05, note: 'تراجع 25 جنيهاً خلال التعاملات مع تقلبات الصاغة (اليوم السابع)' },
+      { date: '2026-12-08', k21: 5930, k24: 6777, k18: 5083, pound: 47440, ounce: 3760, usd: 54.09, note: 'تقلص الفجوة السعرية إلى 163 ج.م مع ترقب اجتماع الفيدرالي (آي صاغة / البنك المركزي)' },
+      { date: '2026-12-09', k21: 5940, k24: 6791, k18: 5091, pound: 47520, ounce: 3779.42, usd: 54.50, note: 'استقرار أعلى 5,900 ج.م وترقب قرار الفيدرالي ومستوى 6,000 ج.م النفسي (اليوم السابع / CNN)' }
+    ];
+
+    const DEFAULT_ALERTS = [
+      { id: 'a1', asset: 'k21', condition: 'above', target: 5950, label: 'اختراق مقاومة 5,950 ج.م تمهيداً لـ 6,000' },
+      { id: 'a2', asset: 'k21', condition: 'below', target: 5850, label: 'فرصة شراء محتملة عند التصحيح أسفل 5,850' },
+      { id: 'a3', asset: 'ounce', condition: 'above', target: 3800, label: 'اختراق الأونصة لمقاومة 3,800 دولار عالمياً' }
+    ];
+
+    const EXPERT_REPORTS = [
+      {
+        source: 'اليوم السابع — متابعة السوق المصري',
+        date: '9 ديسمبر 2026',
+        sentiment: 'bullish',
+        sentimentLabel: 'صعودي حذر',
+        title: 'عيار 21 يترقب اختراق 5,950 ثم 6,000 جنيه مع صعود الدولار قرب 54.50 ج.م',
+        summary: 'استقر الجنيه الذهب عند 47,520 جنيهاً وعيار 21 عند 5,940 جنيهاً. يمثل مستوى 6,000 جنيه نقطة نفسية حاسمة قد تدفع الجنيه الذهب نحو 48,000 جنيه، مع ترقب قرار الفيدرالي الأمريكي باحتمال 95% لرفع الفائدة 25 نقطة أساس.',
+        url: 'https://www.youm7.com/story/2026/12/9/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AC%D9%86%D9%8A%D9%87-%D8%A7%D9%84%D8%B0%D9%87%D8%A8-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D8%A7%D8%A1-9-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/7648073'
+      },
+      {
+        source: 'آي صاغة — تصريحات سعيد إمبابي',
+        date: '8 ديسمبر 2026',
+        sentiment: 'neutral',
+        sentimentLabel: 'ترقب وحذر',
+        title: 'تقلص الفجوة السعرية إلى 163 جنيهاً واتجاه السوق مرهون بنبرة الفيدرالي',
+        summary: 'انكمشت الفجوة بين السعر المحلي والقيمة النظرية من 175 إلى 163 جنيهاً. التوجه قصير الأجل يتوقف على تصريحات رئيس الفيدرالي: لغة متشددة تضغط هبوطياً، بينما تدعم التوترات الجيوسياسية والمرونة النقدية عودة الصعود.',
+        url: 'https://www.cnewsarab.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%87%D8%A8-%D8%A2%D9%8A-%D8%B5%D8%A7%D8%BA%D8%A9-8-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1/'
+      },
+      {
+        source: 'جولد بيليون — حسام العجمي',
+        date: 'ديسمبر 2026',
+        sentiment: 'bullish',
+        sentimentLabel: 'دعم محلي صاعد',
+        title: 'الدولار والطلب على السبائك يمنحان الذهب المصري دعماً إضافياً',
+        summary: 'الارتباط المباشر بسعر الصرف وتدفقات الأموال الساخنة يمنح السوق المحلي تماسكاً أعلى من السعر العادل، مع استمرار إقبال المدخرين على السبائك والجنيهات الذهبية للتحوط من التضخم وتقلبات العملة.',
+        url: 'https://www.youm7.com/story/2026/12/2/%D9%87%D9%84-%D9%86%D8%B4%D8%AA%D8%B1%D9%8A-%D8%B0%D9%87%D8%A8-%D8%A7%D9%84%D8%A2%D9%86-%D8%AE%D8%A8%D9%8A%D8%B1-%D9%8A%D9%82%D8%AF%D9%85-%D9%86%D8%B5%D9%8A%D8%AD%D8%A9-%D8%B0%D9%87%D8%A8%D9%8A%D8%A9-%D8%AD%D9%88%D9%84-%D8%AD%D8%B1%D9%83%D8%A9/7641035'
+      },
+      {
+        source: 'Admiral Markets / FXStreet',
+        date: '9 ديسمبر 2026',
+        sentiment: 'neutral',
+        sentimentLabel: 'نطاق عرضي',
+        title: 'سيناريوهات الأونصة أمام الفيدرالي: نطاق $3,700 – $3,830 كمسار أساسي',
+        summary: 'تتداول الأونصة عند $3,779.42. السيناريو المتوازن يبقيها بين $3,700 و$3,830 حتى بيانات التضخم؛ أما النبرة المرنة فتدفعها لاختبار $3,870–$3,880، بينما مفاجأة التشدد قد تهبط بها إلى $3,620–$3,630.',
+        url: 'https://admiralmarkets.com/analytics/traders-blog/gold-price-today-9-december-2026'
+      },
+      {
+        source: 'LiteFinance / Goldman Sachs',
+        date: '9 ديسمبر 2026',
+        sentiment: 'bullish',
+        sentimentLabel: 'صعودي متوسط الأجل',
+        title: 'مستهدف جولدمان ساكس لنهاية 2026 عند $4,150 رغم ضغط الفائدة',
+        summary: 'رغم تقييد الفائدة المرتفعة وقوة الدولار للمكاسب اللحظية، يرى محللو جولدمان ساكس أن استمرار مشتريات البنوك المركزية والمخاطر الجيوسياسية قد يعيدان الزخم الصاعد نحو $4,150 للأونصة.',
+        url: 'https://www.litefinance.org/blog/analysts-opinions/gold-price-prediction-forecast/daily-and-weekly/'
+      },
+      {
+        source: 'استطلاع رويترز / الكنوز الذهبية',
+        date: 'تحديث الربع الرابع 2026',
+        sentiment: 'bearish',
+        sentimentLabel: 'ضغط قصير / صعود 2027',
+        title: 'ضغوط السندات والدولار على المدى القصير مقابل متوسط $4,650 لعام 2027',
+        summary: 'ارتفاع عوائد السندات الأمريكية قرب 5% وقوة مؤشر الدولار يخلقان ضغوطاً تصحيحية قصيرة الأجل، لكن استطلاع رويترز رفع متوسط توقعات الأونصة لعام 2027 إلى $4,650.',
+        url: 'https://knoozjewels.com/ar/blog/-/a-1233464697'
+      }
+    ];
+
+    const SCENARIOS = {
+      balanced: {
+        ounce: 3780,
+        usd: 54.5,
+        premium: 150,
+        desc: 'السيناريو المرجح (احتمال 95% لرفع 25 نقطة أساس): تذبذب عرضي للأونصة بين $3,700 و$3,830 مع تماسك الدولار محلياً، مما يبقي عيار 21 في نطاق 5,900 – 5,980 ج.م.'
+      },
+      bullish: {
+        ounce: 3850,
+        usd: 54.8,
+        premium: 165,
+        desc: 'السيناريو الصاعد (نبرة مرنة من الفيدرالي وتصاعد التوترات): اختراق الأونصة لمقاومة $3,830 نحو $3,870 يدفع عيار 21 في مصر لتجاوز الحاجز النفسي 6,000 ج.م بوضوح.'
+      },
+      bearish: {
+        ounce: 3630,
+        usd: 54.0,
+        premium: 130,
+        desc: 'السيناريو الهابط (تشدد إضافي أو مفاجأة 50 نقطة أساس): ارتفاع الدولار عالمياً يضغط على الأونصة نحو $3,630، مما قد يعيد عيار 21 لاختبار مناطق دعم 5,650 – 5,750 ج.م.'
+      }
+    };
+
+    // ==================== STATE ====================
+    let priceHistory = loadStorage(STORAGE_KEY_PRICES, DEFAULT_HISTORY);
+    let priceAlerts = loadStorage(STORAGE_KEY_ALERTS, DEFAULT_ALERTS);
+    let currentTab = 'dashboard';
+    let currentExpertFilter = 'all';
+    let currentScenario = 'balanced';
+    let trendChartInstance = null;
+    let forecastChartInstance = null;
+
+    // ==================== HELPERS ====================
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {
+        // Fallback silently in sandboxed iframe
+      }
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage quota / sandbox restriction
+      }
+    }
+
+    function fmtNum(n, decimals = 0) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+      return Number(n).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatArabicDate(isoDate) {
+      try {
+        const parts = isoDate.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return d.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' });
+      } catch (e) {
+        return isoDate;
+      }
+    }
+
+    function computeFair21(ounce, usd) {
+      if (!ounce || !usd) return 0;
+      const fair24 = (ounce / 31.1035) * usd;
+      return Math.round(fair24 * (21 / 24));
+    }
+
+    function computeGoldDollar(k24, ounce) {
+      if (!k24 || !ounce) return 0;
+      const gramUsd = ounce / 31.1035;
+      if (gramUsd <= 0) return 0;
+      return +(k24 / gramUsd).toFixed(2);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        : 'bg-slate-900/95 border-amber-400/50 text-amber-100';
+      el.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm shadow-xl flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function sortHistory() {
+      priceHistory.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    // ==================== PREDICTION ENGINE ====================
+    function computePredictionSignal() {
+      sortHistory();
+      const latest = priceHistory[priceHistory.length - 1];
+      const first = priceHistory[0];
+      const periodDelta = latest.k21 - first.k21;
+      const last3 = priceHistory.slice(-3);
+      const sma3 = Math.round(last3.reduce((s, r) => s + r.k21, 0) / last3.length);
+      const fair21 = computeFair21(latest.ounce, latest.usd);
+      const gap = latest.k21 - fair21;
+
+      // Score combines technical momentum + expert consensus (+2 net bullish from 6 reports) - overheating gap penalty
+      let score = 2; // Expert consensus baseline (3 bullish, 2 neutral, 1 short-term bearish)
+      if (periodDelta > 50) score += 1.5;
+      else if (periodDelta < -50) score -= 1.5;
+
+      if (latest.k21 >= sma3) score += 1;
+      else score -= 1;
+
+      if (gap > 200) score -= 1; // Overheated local premium
+
+      let label, badgeClass, lowProj, highProj, confidence, summary;
+      if (score >= 2.5) {
+        label = 'ميل صعودي حذر ↗';
+        badgeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        lowProj = Math.round(latest.k21 - 40);
+        highProj = Math.round(latest.k21 + 110);
+        confidence = 'درجة الثقة: 68%';
+        summary = `السعر الحالي (${fmtNum(latest.k21)} ج.م) يتداول أعلى المتوسط المتحرك (${fmtNum(sma3)} ج.م) بمكسب +${fmtNum(periodDelta)} ج.م خلال الفترة المسجلة، ويدعمه إجماع الخبراء لاختبار 5,950 ثم 6,000 ج.م ما لم يفاجئ الفيدرالي الأسواق بتشدد حاد.`;
+      } else if (score <= 0) {
+        label = 'ضغط هبوطي ↘';
+        badgeClass = 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        lowProj = Math.round(latest.k21 - 140);
+        highProj = Math.round(latest.k21 + 20);
+        confidence = 'درجة الثقة: 62%';
+        summary = `تراجع الزخم أسفل المتوسط المتحرك (${fmtNum(sma3)} ج.م) مع ضغط الفائدة الأمريكية يرفع احتمالات التصحيح نحو مناطق الدعم القريبة.`;
+      } else {
+        label = 'تذبذب عرضي ↔';
+        badgeClass = 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        lowProj = Math.round(latest.k21 - 80);
+        highProj = Math.round(latest.k21 + 70);
+        confidence = 'درجة الثقة: 64%';
+        summary = `توازن بين دعم الدولار المحلي وضغوط الفائدة العالمية يبقي عيار 21 في نطاق تذبذب عرضي لحين صدور محفزات جديدة.`;
+      }
+
+      return { latest, sma3, fair21, gap, label, badgeClass, lowProj, highProj, confidence, summary };
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderKPIs() {
+      sortHistory();
+      const latest = priceHistory[priceHistory.length - 1];
+      const prev = priceHistory.length > 1 ? priceHistory[priceHistory.length - 2] : latest;
+
+      document.getElementById('latest-date-label').textContent = `${formatArabicDate(latest.date)} (${latest.date})`;
+
+      const cards = [
+        { title: 'عيار 21 (الأكثر تداولاً)', val: latest.k21, prev: prev.k21, unit: 'ج.م', highlight: true },
+        { title: 'عيار 24 (السبائك)', val: latest.k24, prev: prev.k24, unit: 'ج.م' },
+        { title: 'عيار 18', val: latest.k18, prev: prev.k18, unit: 'ج.م' },
+        { title: 'الجنيه الذهب', val: latest.pound, prev: prev.pound, unit: 'ج.م' },
+        { title: 'الأونصة العالمية', val: latest.ounce, prev: prev.ounce, unit: '$', decimals: 2 },
+        { title: 'الدولار (البنوك)', val: latest.usd, prev: prev.usd, unit: 'ج.م', decimals: 2 }
+      ];
+
+      const grid = document.getElementById('kpi-grid');
+      grid.innerHTML = cards.map(c => {
+        const diff = +(c.val - c.prev).toFixed(c.decimals || 0);
+        const pct = c.prev ? +((diff / c.prev) * 100).toFixed(2) : 0;
+        const isUp = diff > 0;
+        const isDown = diff < 0;
+        const badgeCls = isUp
+          ? 'bg-emerald-500/15 text-emerald-300'
+          : isDown
+            ? 'bg-rose-500/15 text-rose-300'
+            : 'bg-slate-800 text-slate-400';
+        const arrow = isUp ? '▲' : isDown ? '▼' : '●';
+        const borderHighlight = c.highlight ? 'border-amber-400/50 ring-1 ring-amber-400/20' : '';
+
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2 ${borderHighlight}">
+            <div class="text-[11px] font-medium text-slate-400">${c.title}</div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-lg sm:text-xl font-extrabold ${c.highlight ? 'text-amber-300' : 'text-white'} num-ltr">${fmtNum(c.val, c.decimals || 0)}</span>
+              <span class="text-[11px] text-slate-400">${c.unit}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="px-1.5 py-0.5 rounded-md font-semibold num-ltr ${badgeCls}">${arrow} ${diff > 0 ? '+' : ''}${fmtNum(diff, c.decimals || 0)} (${pct > 0 ? '+' : ''}${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPredictionSnapshot() {
+      const sig = computePredictionSignal();
+      const badge = document.getElementById('signal-badge');
+      badge.textContent = sig.label;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${sig.badgeClass}`;
+
+      document.getElementById('confidence-label').textContent = sig.confidence;
+      document.getElementById('projected-range-21').textContent = `${fmtNum(sig.lowProj)} – ${fmtNum(sig.highProj)} ج.م`;
+      document.getElementById('prediction-summary-text').textContent = sig.summary;
+
+      document.getElementById('snapshot-fair-21').textContent = `${fmtNum(sig.fair21)} ج.م`;
+      const gapSign = sig.gap >= 0 ? '+' : '';
+      document.getElementById('snapshot-gap-21').textContent = `${gapSign}${fmtNum(sig.gap)} ج.م`;
+      document.getElementById('snapshot-gold-usd').textContent = `${fmtNum(computeGoldDollar(sig.latest.k24, sig.latest.ounce), 2)} ج.م`;
+    }
+
+    function renderTrendChart() {
+      sortHistory();
+      const asset = document.getElementById('chart-asset-select').value;
+      const showSma = document.getElementById('toggle-sma').checked;
+      const showForecast = document.getElementById('toggle-forecast').checked;
+
+      const assetNames = {
+        k21: 'عيار 21 (ج.م)',
+        k24: 'عيار 24 (ج.م)',
+        k18: 'عيار 18 (ج.م)',
+        pound: 'الجنيه الذهب (ج.م)',
+        ounce: 'الأونصة العالمية ($)'
+      };
+
+      const labels = priceHistory.map(r => formatArabicDate(r.date));
+      const values = priceHistory.map(r => r[asset]);
+
+      // Period Stats
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const avgVal = values.reduce((a, b) => a + b, 0) / values.length;
+      const netChange = values[values.length - 1] - values[0];
+      const decimals = asset === 'ounce' ? 2 : 0;
+      const unit = asset === 'ounce' ? '$' : 'ج.م';
+
+      document.getElementById('period-stats-bar').innerHTML = `
+        <div class="bg-slate-900/70 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400">أعلى سعر</div>
+          <div class="text-sm font-bold text-emerald-300 num-ltr mt-0.5">${fmtNum(maxVal, decimals)} ${unit}</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400">أدنى سعر</div>
+          <div class="text-sm font-bold text-rose-300 num-ltr mt-0.5">${fmtNum(minVal, decimals)} ${unit}</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400">المتوسط</div>
+          <div class="text-sm font-bold text-slate-100 num-ltr mt-0.5">${fmtNum(avgVal, decimals)} ${unit}</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] text-slate-400">صافي التغير</div>
+          <div class="text-sm font-bold ${netChange >= 0 ? 'text-emerald-300' : 'text-rose-300'} num-ltr mt-0.5">${netChange >= 0 ? '+' : ''}${fmtNum(netChange, decimals)} ${unit}</div>
+        </div>
+      `;
+
+      // SMA-3 calculation
+      const smaData = values.map((_, idx) => {
+        if (idx < 2) return null;
+        return +((values[idx] + values[idx - 1] + values[idx - 2]) / 3).toFixed(decimals);
+      });
+
+      const finalLabels = [...labels];
+      const actualSeries = [...values];
+      const smaSeries = [...smaData];
+      const forecastSeries = new Array(values.length - 1).fill(null);
+
+      if (showForecast) {
+        const lastVal = values[values.length - 1];
+        forecastSeries.push(lastVal);
+        // Near-term balanced-bullish drift (+0.4%, +0.9%, +1.2%)
+        const step1 = +(lastVal * 1.003).toFixed(decimals);
+        const step2 = +(lastVal * 1.007).toFixed(decimals);
+        const step3 = +(lastVal * 1.011).toFixed(decimals);
+        finalLabels.push('توقع +2 يوم', 'توقع +5 أيام', 'توقع +7 أيام');
+        actualSeries.push(null, null, null);
+        smaSeries.push(null, null, null);
+        forecastSeries.push(step1, step2, step3);
+      }
+
+      const datasets = [
+        {
+          label: assetNames[asset],
+          data: actualSeries,
+          borderWidth: 3,
+          tension: 0.25,
+          fill: true,
+          backgroundColor: 'rgba(245, 197, 66, 0.08)',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: ctx => {
+            const i = ctx.dataIndex;
+            if (i === 0 || actualSeries[i] === null) return '#f5c542';
+            return actualSeries[i] >= actualSeries[i - 1] ? '#10b981' : '#f43f5e';
+          },
+          pointBorderColor: '#0b0f17',
+          pointBorderWidth: 2,
+          segment: {
+            borderColor: ctx => {
+              if (!ctx.p0 || !ctx.p1) return '#f5c542';
+              return ctx.p1.parsed.y >= ctx.p0.parsed.y ? '#10b981' : '#f43f5e';
+            }
+          }
+        }
+      ];
+
+      if (showSma) {
+        datasets.push({
+          label: 'المتوسط المتحرك (SMA-3)',
+          data: smaSeries,
+          borderColor: '#94a3b8',
+          borderWidth: 1.8,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          tension: 0.3,
+          fill: false
+        });
+      }
+
+      if (showForecast) {
+        datasets.push({
+          label: 'المسار المتوقع (تحليل الخبراء)',
+          data: forecastSeries,
+          borderColor: '#f5c542',
+          borderWidth: 2.5,
+          borderDash: [6, 4],
+          pointRadius: 4,
+          pointBackgroundColor: '#f5c542',
+          tension: 0.25,
+          fill: false
+        });
+      }
+
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: finalLabels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              titleColor: '#fde68a',
+              bodyColor: '#f8fafc',
+              borderColor: 'rgba(245, 197, 66, 0.35)',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(148, 163, 184, 0.08)' }
+            },
+            y: {
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(148, 163, 184, 0.08)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHistoryTable() {
+      sortHistory();
+      const tbody = document.getElementById('history-table-body');
+      const reversed = [...priceHistory].reverse();
+      tbody.innerHTML = reversed.map((row, idx) => {
+        const prevRow = reversed[idx + 1];
+        const diff = prevRow ? row.k21 - prevRow.k21 : 0;
+        const pct = prevRow && prevRow.k21 ? ((diff / prevRow.k21) * 100).toFixed(2) : '0.00';
+        const badge = !prevRow
+          ? '<span class="text-slate-500">نقطة البداية</span>'
+          : diff > 0
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold num-ltr">▲ +${fmtNum(diff)} (+${pct}%)</span>`
+            : diff < 0
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 font-semibold num-ltr">▼ ${fmtNum(diff)} (${pct}%)</span>`
+              : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">استقرار</span>';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-medium text-slate-200 whitespace-nowrap">${formatArabicDate(row.date)} <span class="text-[11px] text-slate-500 block num-ltr">${row.date}</span></td>
+            <td class="py-2.5 px-3 font-bold text-amber-300 num-ltr whitespace-nowrap">${fmtNum(row.k21)} ج.م</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
+            <td class="py-2.5 px-3 text-slate-300 num-ltr whitespace-nowrap">${fmtNum(row.k24)}</td>
+            <td class="py-2.5 px-3 text-slate-300 num-ltr whitespace-nowrap">${fmtNum(row.k18)}</td>
+            <td class="py-2.5 px-3 text-slate-200 font-semibold num-ltr whitespace-nowrap">${fmtNum(row.pound)}</td>
+            <td class="py-2.5 px-3 text-slate-300 num-ltr whitespace-nowrap">$${fmtNum(row.ounce, 2)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-400 max-w-xs">${row.note || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderManageEntries() {
+      sortHistory();
+      const container = document.getElementById('manage-entries-list');
+      container.innerHTML = [...priceHistory].reverse().map(row => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2.5">
+          <div>
+            <div class="text-xs font-bold text-white">${formatArabicDate(row.date)} <span class="text-slate-500 font-normal num-ltr">(${row.date})</span></div>
+            <div class="text-xs text-amber-300 mt-0.5">عيار 21: <strong>${fmtNum(row.k21)} ج.م</strong> • أونصة: $${fmtNum(row.ounce, 0)}</div>
+          </div>
+          <button type="button" data-delete-date="${row.date}" class="delete-entry-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="حذف السجل">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderExpertCards() {
+      const grid = document.getElementById('expert-cards-grid');
+      const filtered = currentExpertFilter === 'all'
+        ? EXPERT_REPORTS
+        : EXPERT_REPORTS.filter(r => r.sentiment === currentExpertFilter);
+
+      const badgeMap = {
+        bullish: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        neutral: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        bearish: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+      };
+
+      grid.innerHTML = filtered.map(rep => `
+        <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-amber-400/35 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-400">${rep.source}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeMap[rep.sentiment]}">${rep.sentimentLabel}</span>
+            </div>
+            <h4 class="text-sm font-bold text-white leading-snug">${rep.title}</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">${rep.summary}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/80 text-[11px]">
+            <span class="text-slate-500">${rep.date}</span>
+            <a href="${rep.url}" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
+              <span>اقرأ المصدر</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateSimulator() {
+      sortHistory();
+      const latest = priceHistory[priceHistory.length - 1];
+      const ounce = Number(document.getElementById('sim-ounce').value);
+      const usd = Number(document.getElementById('sim-usd').value);
+      const premium = Number(document.getElementById('sim-premium').value);
+
+      document.getElementById('sim-ounce-val').textContent = `$${fmtNum(ounce)}`;
+      document.getElementById('sim-usd-val').textContent = `${fmtNum(usd, 2)} ج.م`;
+      document.getElementById('sim-premium-val').textContent = `+${fmtNum(premium)} ج.م`;
+
+      const proj21 = computeFair21(ounce, usd) + premium;
+      const projPound = proj21 * 8;
+      const diff = proj21 - latest.k21;
+      const pct = latest.k21 ? ((diff / latest.k21) * 100).toFixed(2) : '0.00';
+
+      document.getElementById('sim-k21-out').textContent = `${fmtNum(proj21)} ج.م`;
+      document.getElementById('sim-pound-out').textContent = `${fmtNum(projPound)} ج.م`;
+
+      const badge = document.getElementById('sim-delta-badge');
+      if (diff >= 0) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 num-ltr';
+        badge.textContent = `▲ +${fmtNum(diff)} ج.م (+${pct}%)`;
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 num-ltr';
+        badge.textContent = `▼ ${fmtNum(diff)} ج.م (${pct}%)`;
+      }
+
+      document.getElementById('sim-scenario-desc').textContent =
+        SCENARIOS[currentScenario]?.desc || 'سيناريو مخصص بناءً على تقديراتك للأونصة وسعر الصرف وعلاوة الصاغة.';
+
+      renderForecastChart(proj21);
+    }
+
+    function renderForecastChart(selectedTarget21) {
+      sortHistory();
+      const recent = priceHistory.slice(-5);
+      const latest21 = recent[recent.length - 1].k21;
+      const labels = [...recent.map(r => formatArabicDate(r.date)), '+2 يوم', '+5 أيام', '+7 أيام'];
+
+      const histData = [...recent.map(r => r.k21), null, null, null];
+      const pad = new Array(recent.length - 1).fill(null);
+
+      const makePath = target => [
+        ...pad,
+        latest21,
+        Math.round(latest21 + (target - latest21) * 0.35),
+        Math.round(latest21 + (target - latest21) * 0.72),
+        Math.round(target)
+      ];
+
+      const ctx = document.getElementById('forecastChart').getContext('2d');
+      if (forecastChartInstance) forecastChartInstance.destroy();
+      forecastChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'السعر الفعلي (عيار 21)',
+              data: histData,
+              borderColor: '#f8fafc',
+              borderWidth: 3,
+              pointRadius: 4,
+              pointBackgroundColor: '#f8fafc',
+              tension: 0.25
+            },
+            {
+              label: 'السيناريو المختار (محاكاتك)',
+              data: makePath(selectedTarget21),
+              borderColor: '#f5c542',
+              borderWidth: 3,
+              borderDash: [6, 4],
+              pointRadius: 5,
+              pointBackgroundColor: '#f5c542',
+              tension: 0.3
+            },
+            {
+              label: 'الحد الصاعد (نبرة مرنة)',
+              data: makePath(6090),
+              borderColor: 'rgba(16, 185, 129, 0.55)',
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0,
+              tension: 0.3
+            },
+            {
+              label: 'الحد الهابط (تشدد الفيدرالي)',
+              data: makePath(5650),
+              borderColor: 'rgba(244, 63, 94, 0.55)',
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    function updateCalculator() {
+      sortHistory();
+      const latest = priceHistory[priceHistory.length - 1];
+      const karat = document.getElementById('calc-karat').value;
+      const weight = Math.max(0, Number(document.getElementById('calc-weight').value) || 0);
+      const makingPerGram = Math.max(0, Number(document.getElementById('calc-making').value) || 0);
+
+      let rawTotal = 0;
+      let makingTotal = 0;
+      if (karat === 'pound') {
+        rawTotal = latest.pound * weight;
+        makingTotal = makingPerGram * 8 * weight;
+      } else {
+        rawTotal = latest[karat] * weight;
+        makingTotal = makingPerGram * weight;
+      }
+
+      document.getElementById('calc-raw-total').textContent = `${fmtNum(Math.round(rawTotal))} ج.م`;
+      document.getElementById('calc-making-total').textContent = `${fmtNum(Math.round(makingTotal))} ج.م`;
+      document.getElementById('calc-grand-total').textContent = `${fmtNum(Math.round(rawTotal + makingTotal))} ج.م`;
+
+      const fair21 = computeFair21(latest.ounce, latest.usd);
+      const gap = latest.k21 - fair21;
+      const goldUsd = computeGoldDollar(latest.k24, latest.ounce);
+      document.getElementById('fair-price-explanation').innerHTML =
+        `بناءً على الأونصة العالمية (<strong class="text-white num-ltr">$${fmtNum(latest.ounce, 2)}</strong>) وسعر الدولار في البنوك (<strong class="text-white num-ltr">${fmtNum(latest.usd, 2)} ج.م</strong>)، يبلغ السعر العادل النظري لجرام عيار 21 نحو <strong class="text-amber-300">${fmtNum(fair21)} ج.م</strong>. الفجوة الحالية في الصاغة هي <strong class="${gap > 180 ? 'text-rose-300' : 'text-emerald-300'}">${gap >= 0 ? '+' : ''}${fmtNum(gap)} ج.م</strong>، ما يعادل تسعير دولار الصاغة عند <strong class="text-white num-ltr">${fmtNum(goldUsd, 2)} ج.م</strong>.`;
+    }
+
+    function renderAlerts() {
+      sortHistory();
+      const latest = priceHistory[priceHistory.length - 1];
+      const assetLabels = { k21: 'عيار 21', pound: 'الجنيه الذهب', ounce: 'الأونصة ($)' };
+      const triggered = [];
+
+      const listEl = document.getElementById('alerts-list');
+      if (priceAlerts.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">لا توجد تنبيهات نشطة حالياً. أضف تنبيهاً جديداً من النموذج المجاور.</div>';
+      } else {
+        listEl.innerHTML = priceAlerts.map(a => {
+          const currentVal = latest[a.asset];
+          const isHit = a.condition === 'above' ? currentVal >= a.target : currentVal <= a.target;
+          if (isHit) triggered.push(`${assetLabels[a.asset]} (${fmtNum(currentVal)}) حقق شرط ${a.condition === 'above' ? '≥' : '≤'} ${fmtNum(a.target)}`);
+
+          const unit = a.asset === 'ounce' ? '$' : 'ج.م';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${isHit ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900/75 border-slate-800'}">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-white">${assetLabels[a.asset]} ${a.condition === 'above' ? '≥' : '≤'} ${fmtNum(a.target)} ${unit}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isHit ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                    ${isHit ? 'تم التحقق!' : 'قيد المراقبة'}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-300">${a.label || 'تنبيه سعري مخصص'}</div>
+                <div class="text-[11px] text-slate-400">السعر الحالي: <strong class="text-amber-300 num-ltr">${fmtNum(currentVal, a.asset === 'ounce' ? 2 : 0)} ${unit}</strong></div>
+              </div>
+              <button type="button" data-delete-alert="${a.id}" class="delete-alert-btn p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="حذف التنبيه">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('alerts-count-pill').textContent = `${priceAlerts.length} تنبيهات`;
+      const navBadge = document.getElementById('nav-alert-badge');
+      const topBar = document.getElementById('triggered-alerts-bar');
+      if (triggered.length > 0) {
+        navBadge.textContent = triggered.length;
+        navBadge.classList.remove('hidden');
+        document.getElementById('triggered-alerts-text').textContent = `تنبيه سعري مُفعّل: ${triggered.join(' • ')}`;
+        topBar.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+        topBar.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['dashboard', 'forecast', 'log', 'alerts'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'dashboard') {
+        renderTrendChart();
+      } else if (tabName === 'forecast') {
+        updateSimulator();
+      } else if (tabName === 'log') {
+        updateCalculator();
+      }
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderPredictionSnapshot();
+      renderTrendChart();
+      renderHistoryTable();
+      renderManageEntries();
+      renderExpertCards();
+      updateSimulator();
+      updateCalculator();
+      renderAlerts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function initEvents() {
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('quick-log-btn').addEventListener('click', () => switchTab('log'));
+      document.getElementById('go-forecast-btn').addEventListener('click', () => switchTab('forecast'));
+      document.getElementById('view-alerts-shortcut').addEventListener('click', () => switchTab('alerts'));
+
+      // Chart controls
+      document.getElementById('chart-asset-select').addEventListener('change', renderTrendChart);
+      document.getElementById('toggle-sma').addEventListener('change', renderTrendChart);
+      document.getElementById('toggle-forecast').addEventListener('change', renderTrendChart);
+
+      // Expert filter buttons
+      document.querySelectorAll('.expert-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentExpertFilter = btn.dataset.filter;
+          document.querySelectorAll('.expert-filter-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'expert-filter-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40'
+              : 'expert-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white';
+          });
+          renderExpertCards();
+        });
+      });
+
+      // Scenario preset buttons
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.scenario;
+          currentScenario = key;
+          const sc = SCENARIOS[key];
+          document.getElementById('sim-ounce').value = sc.ounce;
+          document.getElementById('sim-usd').value = sc.usd;
+          document.getElementById('sim-premium').value = sc.premium;
+
+          document.querySelectorAll('.scenario-btn').forEach(b => {
+            b.classList.remove('border-amber-400/50', 'bg-amber-500/15');
+            b.classList.add('border-slate-700', 'bg-slate-900/70');
+          });
+          btn.classList.remove('border-slate-700', 'bg-slate-900/70');
+          btn.classList.add('border-amber-400/50', 'bg-amber-500/15');
+          updateSimulator();
+        });
+      });
+
+      // Simulator sliders
+      ['sim-ounce', 'sim-usd', 'sim-premium'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          currentScenario = 'custom';
+          updateSimulator();
+        });
+      });
+
+      // Daily log auto-preview
+      const k21Input = document.getElementById('input-k21');
+      k21Input.addEventListener('input', () => {
+        const val = Number(k21Input.value);
+        if (val > 0) {
+          document.getElementById('preview-k24').textContent = `${fmtNum(Math.round(val * 24 / 21))} ج.م`;
+          document.getElementById('preview-k18').textContent = `${fmtNum(Math.round(val * 18 / 21))} ج.م`;
+          document.getElementById('preview-pound').textContent = `${fmtNum(Math.round(val * 8))} ج.م`;
+        } else {
+          document.getElementById('preview-k24').textContent = '—';
+          document.getElementById('preview-k18').textContent = '—';
+          document.getElementById('preview-pound').textContent = '—';
+        }
+      });
+
+      // Default form values (next day after latest)
+      const latest = priceHistory[priceHistory.length - 1];
+      document.getElementById('input-date').value = '2026-12-10';
+      document.getElementById('input-ounce').value = latest.ounce;
+      document.getElementById('input-usd').value = latest.usd;
+
+      // Daily log submit
+      document.getElementById('daily-log-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('input-date').value;
+        const k21 = Math.round(Number(document.getElementById('input-k21').value));
+        const ounce = Number(document.getElementById('input-ounce').value);
+        const usd = Number(document.getElementById('input-usd').value);
+        const note = document.getElementById('input-note').value.trim() || 'تحديث يومي مسجل بواسطة المستخدم';
+
+        if (!date || !k21 || k21 < 1000) {
+          showToast('يرجى إدخال تاريخ وسعر صحيح لعيار 21', 'error');
+          return;
+        }
+
+        const entry = {
+          date,
+          k21,
+          k24: Math.round(k21 * 24 / 21),
+          k18: Math.round(k21 * 18 / 21),
+          pound: Math.round(k21 * 8),
+          ounce,
+          usd,
+          note
+        };
+
+        const existingIdx = priceHistory.findIndex(r => r.date === date);
+        if (existingIdx >= 0) {
+          priceHistory[existingIdx] = entry;
+          showToast(`تم تحديث أسعار يوم ${date} بنجاح`);
+        } else {
+          priceHistory.push(entry);
+          showToast(`تمت إضافة سجل يوم ${date} وتحديث التريند`);
+        }
+        saveStorage(STORAGE_KEY_PRICES, priceHistory);
+        document.getElementById('input-note').value = '';
+        renderAll();
+      });
+
+      // Delete entry (event delegation)
+      document.getElementById('manage-entries-list').addEventListener('click', e => {
+        const btn = e.target.closest('.delete-entry-btn');
+        if (!btn) return;
+        if (priceHistory.length <= 2) {
+          showToast('يجب الإبقاء على سجلّين على الأقل لرسم التريند', 'error');
+          return;
+        }
+        const dt = btn.dataset.deleteDate;
+        priceHistory = priceHistory.filter(r => r.date !== dt);
+        saveStorage(STORAGE_KEY_PRICES, priceHistory);
+        showToast(`تم حذف سجل ${dt}`);
+        renderAll();
+      });
+
+      // Reset baseline data
+      document.getElementById('reset-data-btn').addEventListener('click', () => {
+        priceHistory = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+        saveStorage(STORAGE_KEY_PRICES, priceHistory);
+        showToast('تمت استعادة البيانات الرسمية (1 – 9 ديسمبر 2026)');
+        renderAll();
+      });
+
+      // Export CSV
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        sortHistory();
+        const header = 'Date,K21_EGP,K24_EGP,K18_EGP,GoldPound_EGP,Ounce_USD,USD_EGP,Note\n';
+        const rows = priceHistory.map(r =>
+          `${r.date},${r.k21},${r.k24},${r.k18},${r.pound},${r.ounce},${r.usd},"${(r.note || '').replace(/"/g, '""')}"`
+        ).join('\n');
+        const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'egypt_gold_prices_log.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير ملف CSV بنجاح');
+      });
+
+      // Export JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(priceHistory, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'egypt_gold_tracker_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية JSON');
+      });
+
+      // Import JSON
+      document.getElementById('import-json-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed) || !parsed[0]?.date || !parsed[0]?.k21) {
+              throw new Error('صيغة غير صالحة');
+            }
+            priceHistory = parsed;
+            saveStorage(STORAGE_KEY_PRICES, priceHistory);
+            showToast(`تم استيراد ${parsed.length} سجلاً بنجاح`);
+            renderAll();
+          } catch (err) {
+            showToast('ملف JSON غير صالح، تأكد من البنية الصحيحة', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Calculator inputs
+      ['calc-karat', 'calc-weight', 'calc-making'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+        document.getElementById(id).addEventListener('change', updateCalculator);
+      });
+
+      // Alert form
+      document.getElementById('alert-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const asset = document.getElementById('alert-asset').value;
+        const condition = document.getElementById('alert-condition').value;
+        const target = Number(document.getElementById('alert-target').value);
+        const label = document.getElementById('alert-label').value.trim();
+        if (!target || target <= 0) {
+          showToast('أدخل سعراً مستهدفاً صحيحاً', 'error');
+          return;
+        }
+        priceAlerts.unshift({
+          id: 'alert_' + Date.now(),
+          asset,
+          condition,
+          target,
+          label
+        });
+        saveStorage(STORAGE_KEY_ALERTS, priceAlerts);
+        document.getElementById('alert-target').value = '';
+        document.getElementById('alert-label').value = '';
+        showToast('تم تفعيل التنبيه السعري بنجاح');
+        renderAlerts();
+      });
+
+      // Delete alert (event delegation)
+      document.getElementById('alerts-list').addEventListener('click', e => {
+        const btn = e.target.closest('.delete-alert-btn');
+        if (!btn) return;
+        const id = btn.dataset.deleteAlert;
+        priceAlerts = priceAlerts.filter(a => a.id !== id);
+        saveStorage(STORAGE_KEY_ALERTS, priceAlerts);
+        showToast('تم حذف التنبيه');
+        renderAlerts();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
